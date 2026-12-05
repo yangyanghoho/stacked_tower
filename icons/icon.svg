@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffd9c4"/><stop offset=".55" stop-color="#b9a8ff"/><stop offset="1" stop-color="#6fa6ff"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#sky)"/>
+  <ellipse cx="120" cy="150" rx="56" ry="22" fill="#fff" opacity=".75"/><ellipse cx="400" cy="110" rx="46" ry="18" fill="#fff" opacity=".6"/>
+  <!-- 等轴测方块：每层 顶/左/右 三面 -->
+  <g id="L">
+    <path d="M256 360 376 300 256 240 136 300z" fill="#9fe0ff"/>
+    <path d="M136 300v34l120 60v-34z" fill="#5fb4e6"/>
+    <path d="M376 300v34l-120 60v-34z" fill="#3f93d0"/>
+  </g>
+  <g transform="translate(0 -56)">
+    <path d="M256 360 376 300 256 240 136 300z" fill="#b7c4ff"/><path d="M136 300v34l120 60v-34z" fill="#8598f0"/><path d="M376 300v34l-120 60v-34z" fill="#6a7be0"/>
+  </g>
+  <g transform="translate(12 -112) ">
+    <path d="M256 352 360 300 256 248 152 300z" fill="#d9b8ff"/><path d="M152 300v34l104 52v-34z" fill="#ad86f0"/><path d="M360 300v34l-104 52v-34z" fill="#9168e0"/>
+  </g>
+  <g transform="translate(18 -168)">
+    <path d="M256 344 344 300 256 256 168 300z" fill="#ffc3e0"/><path d="M168 300v34l88 44v-34z" fill="#f08ab8"/><path d="M344 300v34l-88 44v-34z" fill="#e06a9f"/>
+  </g>
+  <path d="M302 92 L376 129 L302 166 L228 129z" fill="#ffe7a8" opacity=".95"/>
+  <path d="M228 129v30l74 37v-30z" fill="#ffc56a"/><path d="M376 129v30l-74 37v-30z" fill="#f0a64a"/>
+</svg>

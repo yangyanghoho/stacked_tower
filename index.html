@@ -1,0 +1,121 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>叠云塔 · 3D 堆叠闯关</title>
+  <meta name="description" content="低多边形 3D 堆叠塔：方块来回移动，点一下落下，没对齐的部分被切掉。50 个关卡 + 无尽模式，无需登录，离线可玩。">
+  <meta name="theme-color" content="#a9d6ff">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="叠云塔">
+  <script>
+    try { const t = (JSON.parse(localStorage.getItem("duidie:v1") || "{}").set || {}).theme || "auto";
+      document.documentElement.dataset.theme = t === "auto" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : t; } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="stage"><canvas id="gl" aria-label="游戏画面"></canvas></div>
+
+  <!-- 游戏中 HUD -->
+  <div id="hud" hidden>
+    <div class="hud-top">
+      <button class="ibtn" id="pauseBtn" aria-label="暂停">❚❚</button>
+      <div class="hud-mid">
+        <div class="score" id="score" aria-live="polite">0</div>
+        <div class="goal" id="goal"></div>
+      </div>
+      <div class="hud-right" id="hudRight"></div>
+    </div>
+    <div class="timebar" id="timebar" hidden><i id="timefill"></i><span id="timetext"></span></div>
+    <div class="mods" id="hudMods"></div>
+    <div class="pop" id="pop"></div>
+    <div class="tap-hint" id="tapHint">点击屏幕 · 放下方块</div>
+  </div>
+
+  <!-- 首页 -->
+  <section class="screen" id="home">
+    <div class="home-top">
+      <button class="ibtn" id="themeBtn" aria-label="切换主题">◐</button>
+      <button class="ibtn" id="installBtn" hidden aria-label="安装到桌面">⤓</button>
+      <button class="ibtn" id="setBtn" aria-label="设置">⚙</button>
+    </div>
+    <div class="logo">
+      <h1>叠云塔</h1>
+      <p>点一下，叠一层，一直叠到云上去</p>
+    </div>
+    <div class="home-actions">
+      <button class="big" id="playBtn"><b>闯关模式</b><small id="playSub"></small></button>
+      <button class="big alt" id="endlessBtn"><b>无尽模式</b><small id="endlessSub"></small></button>
+      <button class="link" id="levelsBtn">选择关卡 · <span id="starTotal"></span></button>
+    </div>
+  </section>
+
+  <!-- 选关 -->
+  <section class="screen scroll" id="levels" hidden>
+    <header class="bar">
+      <button class="ibtn" data-back aria-label="返回">‹</button>
+      <h2>选择关卡</h2>
+      <span class="pill" id="levelsStars"></span>
+    </header>
+    <div id="worlds"></div>
+  </section>
+
+  <!-- 弹层：暂停 / 结果 / 设置 / 提示 -->
+  <section class="screen dim" id="pause" hidden>
+    <div class="panel">
+      <h2>暂停</h2>
+      <p class="muted" id="pauseInfo"></p>
+      <button class="big" id="resumeBtn"><b>继续</b></button>
+      <div class="row"><button class="btn" id="restartBtn">重新开始</button><button class="btn" id="quitBtn">退出</button></div>
+    </div>
+  </section>
+
+  <section class="screen dim" id="result" hidden>
+    <div class="panel">
+      <div class="r-badge" id="rBadge"></div>
+      <h2 id="rTitle"></h2>
+      <div class="stars" id="rStars"></div>
+      <div class="r-stats" id="rStats"></div>
+      <button class="big" id="rMain"><b id="rMainText"></b></button>
+      <div class="row">
+        <button class="btn" id="rRetry">再来一次</button>
+        <button class="btn" id="rLevels">选关</button>
+        <button class="btn" id="rShot">保存截图</button>
+      </div>
+      <button class="link" id="rHome">返回首页</button>
+    </div>
+  </section>
+
+  <section class="screen dim" id="settings" hidden>
+    <div class="panel">
+      <h2>设置</h2>
+      <div class="set"><span>难度</span><div class="seg" id="diffSeg"></div><small class="muted small" id="diffDesc" style="width:100%"></small></div>
+      <label class="set"><span>音效</span><input type="checkbox" class="sw" data-set="sound"></label>
+      <label class="set"><span>振动 <small class="muted small" id="vibNote"></small></span><input type="checkbox" class="sw" data-set="vib"></label>
+      <label class="set"><span>阴影（关掉更省电）</span><input type="checkbox" class="sw" data-set="shadow"></label>
+      <div class="set"><span>主题</span><div class="seg" id="themeSeg"><button data-th="auto">跟随系统</button><button data-th="light">浅色</button><button data-th="dark">深色</button></div></div>
+      <div class="row"><button class="btn danger" id="resetBtn">重置进度</button><button class="btn" data-close>完成</button></div>
+      <p class="muted small">进度只保存在本机浏览器里，不需要登录。</p>
+    </div>
+  </section>
+
+  <section class="screen dim" id="tip" hidden>
+    <div class="panel">
+      <div class="tip-icon" id="tipIcon"></div>
+      <h2 id="tipTitle"></h2>
+      <p id="tipText"></p>
+      <button class="big" id="tipOk"><b>知道了，开始</b></button>
+    </div>
+  </section>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <noscript><p style="padding:2rem;text-align:center">需要启用 JavaScript 才能玩。</p></noscript>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
